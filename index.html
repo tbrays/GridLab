@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width">
+		<title>2D Terrain Metrics</title>
+		<link rel="icon" href="images\icon.png">
+
+		<link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
+		<link rel="stylesheet" href="style.css">
+
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/2.0.5/p5.js"></script>
+	</head>
+
+	<body class="w3-light-grey" onload="initMap()">
+
+		<!-- ---------- Header ---------- -->
+		<div class="w3-teal w3-top w3-padding">
+			<div class="gl-content">
+				<div class="w3-bar">
+					<div class="w3-bar-item w3-left" style="padding:0;">
+						<img src="images/gridlab-logo.png" alt="GridLab logo" class="gl-logo">
+					</div>
+					<div class="w3-bar-item w3-right gl-bar-title">
+						2D Terrain Metrics
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ---------- Hero ---------- -->
+		<div class="w3-display-container gl-hero">
+			<img src="images/hero-banner.png" alt="Example terrain" class="gl-hero-img">
+
+			<div class="w3-display-topleft w3-center w3-text-white gl-hero-overlay">
+				<div class="gl-content gl-hero-inner">
+					<h1 class="w3-margin-bottom">Analyse 2D Terrain Structure</h1>
+					<p>Compare terrain generation algorithms using structural metrics.</p>
+				</div>
+			</div>
+		</div>
+
+		<!-- ---------- Main content ---------- -->
+		<div class="gl-content w3-padding">
+			<div class="w3-row-padding w3-margin-top">
+
+				<!-- ---------- Parameters ---------- -->
+				<div class="w3-col l3 m12">
+					<div class="w3-card w3-white w3-padding w3-leftbar w3-border-teal w3-margin-bottom">
+
+						<h3 class="gl-card-title">Parameters</h3>
+
+						<label>Algorithm</label>
+						<div class="w3-margin-top w3-margin-bottom">
+
+							<div>
+								<input class="w3-radio" type="radio" name="algorithm" value="perlin" checked onchange="updateAlgorithmSections()">
+								<label>Perlin</label>
+							</div>
+
+							<div>
+								<input class="w3-radio" type="radio" name="algorithm" value="ca" onchange="updateAlgorithmSections()">
+								<label>Cellular automata</label>
+							</div>
+
+							<div>
+								<input class="w3-radio" type="radio" name="algorithm" value="upload" onchange="updateAlgorithmSections()">
+								<label>Upload CSV</label>
+							</div>
+
+						</div>
+
+						<div id="baseInputs">
+
+							<label>Grid size</label>
+							<input id="gridSize" class="w3-input w3-border w3-margin-bottom" type="number" value="50">
+
+							<label>Seed</label>
+
+							<div class="w3-row w3-margin-bottom">
+								<div class="w3-col s7">
+									<input id="seed" class="w3-input w3-border" type="number" value="161176">
+								</div>
+
+								<div class="w3-col s5">
+									<button class="w3-button w3-teal w3-block" onclick="setRandomSeed()">
+										Random
+									</button>
+								</div>
+							</div>
+
+						</div>
+
+						<div id="perlinSection" class="w3-padding w3-border w3-round-large w3-margin-bottom">
+							<h4 class="gl-card-title">Perlin</h4>
+							<label>Scale</label>
+							<input id="perlinScale" class="w3-input w3-border" type="number" value="0.08">
+						</div>
+
+						<div id="caSection" class="w3-padding w3-border w3-round-large w3-margin-bottom" style="display:none;">
+							<h4 class="gl-card-title">Cellular automata</h4>
+							<label>Fill percentage</label>
+							<input id="caFill" class="w3-input w3-border" type="number" value="55">
+
+							<label class="w3-margin-top">Steps</label>
+							<input id="caSteps" class="w3-input w3-border" type="number" value="5">
+						</div>
+
+						<div id="uploadSection" class="w3-padding w3-border w3-round-large w3-margin-bottom" style="display:none;">
+							<h4 class="gl-card-title">Upload CSV</h4>
+
+							<button class="w3-button w3-teal w3-block w3-margin-top" onclick="triggerUpload()">
+								Upload CSV
+							</button>
+
+							<input type="file" id="csvInput" accept=".csv" style="display:none">
+
+							<div id="progressContainer" class="w3-margin-top" style="display:none;">
+								<div class="w3-light-grey w3-round">
+									<div id="progressBar" class="w3-container w3-teal w3-round" style="width:0%">
+										0%
+									</div>
+								</div>
+							</div>
+
+							<div class="w3-margin-top">
+								<div id="csvStatus" class="w3-small w3-text-grey">
+									No file generated
+								</div>
+
+								<a id="downloadLink"
+									class="w3-button w3-teal w3-block w3-margin-top"
+									style="display:none"
+									download="results.csv">
+									Download CSV
+								</a>
+							</div>
+						</div>
+
+						<button id="generateBtn" class="w3-button w3-teal w3-block" onclick="generateMap()">
+							Generate
+						</button>
+
+					</div>
+				</div>
+
+				<!-- ---------- Map ---------- -->
+				<div class="w3-col l6 m12">
+
+					<div class="w3-card w3-white w3-padding w3-leftbar w3-border-teal w3-margin-bottom">
+						<h3 class="gl-card-title">Map</h3>
+						<div id="map" class="w3-border w3-light-grey gl-map"></div>
+					</div>
+
+					<div class="w3-margin-top w3-margin-bottom">
+						<div class="w3-small w3-text-grey gl-section-label">Legend</div>
+
+						<div class="w3-row-padding" style="font-size:13px;">
+							<div class="w3-col l2 m4 s6"><span class="gl-swatch w3-blue"></span> Sea</div>
+							<div class="w3-col l2 m4 s6"><span class="gl-swatch w3-amber"></span> Sand</div>
+							<div class="w3-col l2 m4 s6"><span class="gl-swatch w3-green"></span> Grass</div>
+							<div class="w3-col l2 m4 s6"><span class="gl-swatch w3-white"></span> Hill</div>
+							<div class="w3-col l2 m4 s6"><span class="gl-swatch w3-lime"></span> Path</div>
+						</div>
+					</div>
+
+				</div>
+
+				<!-- ---------- Metrics ---------- -->
+				<div class="w3-col l3 m12">
+					<div class="w3-card w3-white w3-padding w3-leftbar w3-border-teal">
+
+						<div class="w3-row">
+							<div class="w3-col s8">
+								<h3 class="gl-card-title">Metrics</h3>
+							</div>
+							<div class="w3-col s4 w3-right-align">
+								<div id="solvableBadge" class="w3-tag w3-small w3-teal w3-round">Solvable</div>
+							</div>
+						</div>
+
+						<div id="metricsOutput" class="w3-margin-top">
+
+							<div class="w3-row-padding">
+								<div class="w3-col s6">
+									<div class="w3-light-grey w3-round w3-padding">
+										<div id="openPercent" class="gl-big-number"></div>
+										<div class="w3-small w3-text-grey">Open</div>
+									</div>
+								</div>
+								<div class="w3-col s6">
+									<div class="w3-light-grey w3-round w3-padding">
+										<div id="blockedPercent" class="gl-big-number"></div>
+										<div class="w3-small w3-text-grey">Blocked</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="w3-margin-top">
+								<div class="w3-small w3-text-grey gl-section-label">Grid</div>
+								<div id="gridSizeText"></div>
+								<div id="totalCellsText"></div>
+								<div id="openCellsText"></div>
+								<div id="blockedCellsText"></div>
+							</div>
+
+							<div class="w3-margin-top">
+								<div class="w3-small w3-text-grey gl-section-label">Tile count</div>
+								<div id="seaText"></div>
+								<div id="sandText"></div>
+								<div id="grassText"></div>
+								<div id="mountainText"></div>
+							</div>
+
+							<div class="w3-margin-top">
+								<div
+									class="w3-small w3-text-grey gl-section-label"
+									title="Detour: path length vs shortest distance.&#10;Turns: direction changes per step.&#10;Roughness: average cost vs grass."
+								>
+									Path
+								</div>
+
+								<div id="pathMessageText" class="w3-small w3-text-red"></div>
+								<div id="pathStartText"></div>
+								<div id="pathEndText"></div>
+								<div id="pathStepsText"></div>
+								<div id="pathCostText"></div>
+								<div id="pathDetourText"></div>
+								<div id="pathTurnText"></div>
+								<div id="pathRoughnessText"></div>
+								<div id="pathTotalText"></div>
+							</div>
+
+						</div>
+
+					</div>
+				</div>
+
+			</div>
+		</div>
+
+		<!-- ---------- Footer ---------- -->
+		<div class="w3-teal w3-padding w3-margin-top gl-footer">
+			<div class="gl-content">
+				<div class="w3-row w3-small w3-center">
+					
+					<div class="w3-col s12 m6">
+						GridLab · Terrain generation and structural analysis
+					</div>
+					
+					<div class="w3-col s12 m6 w3-center w3-right-align">
+						Perlin noise · Cellular automata · Path metrics
+					</div>
+					
+				</div>
+			</div>
+		</div>
+
+		<!-- ---------- Scripts ---------- -->
+		<script src="shared.js"></script>
+		<script src="perlin.js"></script>
+		<script src="ca.js"></script>
+		<script src="metrics.js"></script>
+		<script src="render.js"></script>
+		<script src="ui.js"></script>
+
+	</body>
+</html>

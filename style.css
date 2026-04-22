@@ -1,0 +1,114 @@
+/*
+Layout and visual styling.
+
+Defines global layout, header, hero section, cards,
+map display and small UI elements.
+*/
+
+
+/* ---------- Base layout ---------- */
+
+body {
+	padding-top: 4rem;
+	padding-bottom: 4rem;
+}
+
+.gl-content {
+	max-width: 75rem;
+	margin: 0 auto;
+}
+
+
+/* ---------- Header ---------- */
+
+.gl-logo {
+	height: 2.75rem;
+	display: block;
+}
+
+.gl-bar-title {
+	font-size: 1.25rem;
+}
+
+
+/* ---------- Footer ---------- */
+
+.gl-footer {
+	position: fixed;
+  	left: 0;
+  	bottom: 0;
+	width: 100%;
+}
+
+
+/* ---------- Hero ---------- */
+
+.gl-hero {
+	height: 10rem;
+}
+
+.gl-hero h1 {
+	font-size: 1.8rem;
+}
+
+.gl-hero-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.gl-hero-overlay {
+	width: 100%;
+	height: 100%;
+	background: rgba(0, 150, 136, 0.75);
+}
+
+.gl-hero-inner {
+	padding-top: 2rem;
+	padding-bottom: 2rem;
+}
+
+
+/* ---------- Cards ---------- */
+
+.gl-card-title {
+	margin-top: 0;
+	margin-bottom: 0.75rem;
+}
+
+
+/* ---------- Map ---------- */
+
+#map canvas {
+	display: block;
+}
+
+.gl-map {
+	width: 100%;
+	aspect-ratio: 1;
+}
+
+
+/* ---------- Metrics ---------- */
+
+.gl-big-number {
+	font-size: 1.3rem;
+	font-weight: 600;
+}
+
+.gl-section-label {
+	font-weight: 600;
+}
+
+
+/* ---------- UI elements ---------- */
+
+.gl-swatch {
+	display: inline-block;
+	width: 1rem;
+	height: 1rem;
+	margin-right: 0.5rem;
+	vertical-align: middle;
+	white-space: nowrap;
+}
